@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174ea6">
+<meta name="description" content="Five-month study timetable and progress tracker">
+<link rel="manifest" href="manifest.json">
+<title>My 5-Month Study Plan</title>
+<style>
+:root{--blue:#174ea6;--bg:#f3f6fb;--ink:#172033;--muted:#667085;--line:#e4e9f2;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--blue);color:white;padding:22px 18px 20px}header h1{margin:0 0 5px;font-size:23px}header p{margin:0;opacity:.9}
+main{max-width:850px;margin:auto;padding:15px}.panel{background:white;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 12px #15294b0c}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:white;color:var(--ink)}
+button{background:var(--blue);color:white;border:0;font-weight:650;cursor:pointer}.secondary{background:#edf2fb;color:var(--blue)}
+.daynav{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.daynav button{white-space:nowrap;background:#edf2fb;color:#34415a}.daynav button.active{background:var(--blue);color:white}
+.session{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.session-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.session h3{font-size:16px;margin:0}.time{font-weight:700;color:var(--blue);font-size:14px}.break{font-size:13px;color:var(--muted);margin:6px 0}.subjects{font-size:14px;margin:6px 0 10px}.check{display:flex;align-items:center;gap:8px;font-size:14px}.check input{width:18px;height:18px}
+.progress{height:10px;background:#e9edf4;border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--green);width:0%}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f5f7fb;border-radius:12px;padding:11px}.stat strong{display:block;font-size:20px}.stat span{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 25px}
+@media(min-width:650px){main{padding:22px}.session-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.session{margin:0}}
+</style>
+</head>
+<body>
+<header><h1>My 5-Month Study Plan</h1><p>Mathematics • English • Geography • History</p></header>
+<main>
+<section class="panel">
+<h2>Plan settings</h2>
+<div class="row"><label for="start">Start date</label><input type="date" id="start"><button id="saveStart">Save date</button></div>
+<p class="muted" id="planDates">Your five-month plan</p>
+<div class="stats"><div class="stat"><strong id="dayCount">0</strong><span>Days completed</span></div><div class="stat"><strong id="taskCount">0</strong><span>Sessions completed</span></div><div class="stat"><strong id="percent">0%</strong><span>Overall progress</span></div></div>
+<div class="progress" style="margin-top:12px"><div class="bar" id="overallBar"></div></div>
+</section>
+<section class="panel">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Weekly timetable</h2><span class="muted">Select a day</span></div>
+<div class="daynav" id="daynav"></div>
+<div id="dayTitle" style="font-weight:700;margin:2px 0 12px"></div>
+<div class="session-grid" id="sessions"></div>
+</section>
+<section class="panel">
+<h2>Five-month milestones</h2>
+<ol>
+<li><b>Month 1:</b> Build foundations and understand key concepts.</li>
+<li><b>Month 2:</b> Complete core topics and make concise notes.</li>
+<li><b>Month 3:</b> Practise questions and strengthen difficult areas.</li>
+<li><b>Month 4:</b> Revise every subject and take weekly tests.</li>
+<li><b>Month 5:</b> Focus on past papers, timed practice and final revision.</li>
+</ol>
+<p class="muted">Use the checkboxes to record each completed session. Your progress is saved on this device.</p>
+</section>
+<section class="panel">
+<h2>Study reminders</h2>
+<ul><li>Use your break to rest, drink water and move around.</li><li>Set a clear goal before each session.</li><li>Protect your sleep and adjust the workload if you feel exhausted.</li></ul>
+<button class="secondary" id="reset">Reset all completion ticks</button>
+</section>
+<footer>Study consistently. Small progress every day adds up.</footer>
+</main>
+<script>
+const week=[
+{name:"Monday",sessions:[["Morning","09:00–11:40","History & Mathematics","10:15–10:25"],["Afternoon","02:00–04:55 PM","Geography & English","03:15–03:25 PM"],["Evening","08:00 PM–12:10 AM","Mathematics & History","09:10–09:20 PM"]]},
+{name:"Tuesday",sessions:[["Morning","09:00–11:40","Geography & English","10:15–10:25"],["Afternoon","02:00–04:55 PM","History & Mathematics","03:15–03:25 PM"],["Evening","08:00 PM–12:10 AM","English & Geography","09:10–09:20 PM"]]},
+{name:"Wednesday",sessions:[["Morning","09:00–11:40","Mathematics & History","10:15–10:25"],["Afternoon","02:00–04:55 PM","English & Geography","03:15–03:25 PM"],["Evening","08:00 PM–12:10 AM","History & Mathematics","09:10–09:20 PM"]]},
+{name:"Thursday",sessions:[["Morning","09:00–11:40","Geography & English","10:15–10:25"],["Afternoon","02:00–04:55 PM","Mathematics & History","03:15–03:25 PM"],["Evening","08:00 PM–12:10 AM","English & Geography","09:10–09:20 PM"]]},
+{name:"Friday",sessions:[["Morning","09:00–11:40","History & Mathematics","10:15–10:25"],["Afternoon","02:00–04:55 PM","Geography & English","03:15–03:25 PM"],["Evening","08:00 PM–12:10 AM","Mathematics & History","09:10–09:20 PM"]]},
+{name:"Saturday",sessions:[["Morning","09:00–11:40","Geography & Mathematics","10:15–10:25"],["Evening","08:00 PM–12:10 AM","History & English","09:10–09:20 PM"]]},
+{name:"Sunday",sessions:[["Morning","08:00 AM–12:10 PM","Mathematics","09:10–09:20 AM"]]}
+];
+const $=id=>document.getElementById(id);
+let selected=0,done=JSON.parse(localStorage.getItem("studyDone")||"{}");
+const today=new Date(); $("start").value=localStorage.getItem("studyStart")||today.toISOString().slice(0,10);
+function draw(){
+ $("daynav").innerHTML=week.map((d,i)=>`<button class="${i===selected?'active':''}" data-day="${i}">${d.name.slice(0,3)}</button>`).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{selected=+b.dataset.day;draw()});
+ const d=week[selected];$("dayTitle").textContent=d.name;
+ $("sessions").innerHTML=d.sessions.map((s,i)=>{let key=selected+"-"+i;return `<article class="session"><div class="session-top"><h3>${s[0]} session</h3><span class="time">${s[1]}</span></div><div class="subjects"><b>Subjects:</b> ${s[2]}</div><div class="break">Break: ${s[3]}</div><label class="check"><input type="checkbox" data-task="${key}" ${done[key]?'checked':''}> Mark this session complete</label></article>`}).join("");
+ document.querySelectorAll("[data-task]").forEach(c=>c.onchange=()=>{done[c.dataset.task]=c.checked;localStorage.setItem("studyDone",JSON.stringify(done));stats()});
+ stats();
+}
+function stats(){
+ let total=week.reduce((n,d)=>n+d.sessions.length,0),count=Object.values(done).filter(Boolean).length;
+ let days=week.filter((d,di)=>d.sessions.every((s,i)=>done[di+"-"+i])).length;
+ $("taskCount").textContent=count;$("dayCount").textContent=days;
+ let p=Math.round(count/total*100);$("percent").textContent=p+"%";$("overallBar").style.width=p+"%";
+}
+function dates(){let s=new Date($("start").value+"T12:00:00");if(isNaN(s))return;let e=new Date(s);e.setMonth(e.getMonth()+5);$("planDates").textContent="Plan: "+s.toLocaleDateString()+" to "+e.toLocaleDateString();localStorage.setItem("studyStart",$("start").value)}
+$("saveStart").onclick=dates;$("reset").onclick=()=>{if(confirm("Clear all completed-session ticks?")){done={};localStorage.removeItem("studyDone");draw()}};
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+dates();draw();
+</script>
+</body></html>
